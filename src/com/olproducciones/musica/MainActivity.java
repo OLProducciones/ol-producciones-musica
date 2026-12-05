@@ -27,13 +27,10 @@ import java.net.*;
 import java.util.*;
 
 public class MainActivity extends Activity {
-  // Jamendo: pendiente. Requiere clave de API gratuita (client_id); sin clave no se usa.
-  static final String JAMENDO_CLIENT_ID = "";
   MediaPlayer mp; boolean prepared = false; String nowPlaying = "";
-  TextView status, nowView; SeekBar seek; LinearLayout content, root;
+  TextView status, nowView; LinearLayout content, root;
   Handler h = new Handler(); SharedPreferences prefs;
-  int tab = 0; static final int PICK = 11;
-  boolean highContrast; int themeIdx = 0; ScrollView sv;
+  int themeIdx = 0; ScrollView sv;
   static final String[] TNAMES = {"Azul noche", "Claro", "Alto contraste negro y amarillo", "Atardecer oscuro", "Bosque oscuro"};
   static final int[][] TBG = {{0xFF0D1B3E, 0xFF1A3A6B}, {0xFFFFFFFF, 0xFFE3F2FD}, {0xFF000000, 0xFF000000}, {0xFF3E1F47, 0xFF7B2D26}, {0xFF0B2E1F, 0xFF1B5E3A}};
   static final int[] TTEXT = {0xFFFFFFFF, 0xFF111111, 0xFFFFEB3B, 0xFFFFFFFF, 0xFFFFFFFF};
@@ -49,10 +46,6 @@ public class MainActivity extends Activity {
     if (v instanceof ViewGroup) { ViewGroup vg = (ViewGroup) v; for (int i = 0; i < vg.getChildCount(); i++) colorize(vg.getChildAt(i)); }
   }
 
-  Runnable ticker = new Runnable() { public void run() {
-    if (mp != null && prepared && seek != null && !seeking) { try { seek.setMax(Math.max(1, mp.getDuration())); seek.setProgress(mp.getCurrentPosition()); } catch (Exception e) {} }
-    h.postDelayed(this, 500); } };
-  boolean seeking = false;
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -61,8 +54,9 @@ public class MainActivity extends Activity {
     sv = new ScrollView(this); sv.setFillViewport(true);
     root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setPadding(24, 24, 24, 24);
     sv.addView(root); setContentView(sv);
-    TextView title = new TextView(this); title.setText("OL Producciones descargador y reproductor musical"); title.setTextSize(24);
+    TextView title = new TextView(this); title.setText("ol producciones aplicación para escuchar radio en Android"); title.setTextSize(24);
     title.setAccessibilityHeading(true); root.addView(title);
+    TextView credit = new TextView(this); credit.setText("creado por Osvaldo Luis Ortiz Martínez"); credit.setTextSize(16); root.addView(credit);
     status = new TextView(this); status.setText("Listo."); status.setTextSize(18);
     status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE); root.addView(status);
     LinearLayout tabs = new LinearLayout(this); tabs.setOrientation(LinearLayout.VERTICAL);
@@ -74,18 +68,15 @@ public class MainActivity extends Activity {
     rb.setOnClickListener(v -> { boolean on = !prefs.getBoolean("refl", true); prefs.edit().putBoolean("refl", on).apply();
       rb.setText("Reflexión al abrir: " + (on ? "activada" : "apagada") + ". Toca para cambiar"); say(on ? "Reflexión al abrir activada. Se oirá la próxima vez que abras la app." : "Reflexión al abrir apagada."); });
     tabs.addView(rb);
-    tabs.addView(btn("Descargar música libre", 0xFF2E7D32, v -> show(1)));
-    tabs.addView(btn("Emisoras de radio", 0xFF6A1B9A, v -> show(2)));
-    tabs.addView(btn("Reproductor", 0xFF1565C0, v -> show(0)));
     root.addView(tabs);
     content = new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL); root.addView(content);
     root.setFocusableInTouchMode(true); root.requestFocus();
-    show(1); h.post(ticker);
+    show(0);
     if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 5);
     welcome();
   }
 
-  static final String WELCOME = "Bienvenido al descargador y reproductor musical de OL Producciones, donde puedes escuchar y descargar música, reproducir música y escuchar enlaces de radio.";
+  static final String WELCOME = "Bienvenido a ol producciones aplicación para escuchar radio en Android, creado por Osvaldo Luis Ortiz Martínez. Escucha y sintoniza tus emisoras favoritas. Si tienes una radio que no se escucha en las aplicaciones, escribe su nombre y pega su enlace en los cuadros de abajo, y se queda guardada en tu aplicación.";
   static final String[] REFL = {
     "Cada día es una página en blanco; escribe algo amable.",
     "La música no pide permiso para llegar al corazón.",
@@ -161,6 +152,22 @@ public class MainActivity extends Activity {
       cm.setPrimaryClip(ClipData.newPlainText("enlace", e.getText().toString())); say("Copiado."); }));
   }
   static final String[][] PRESET = {
+    {"Radiocentro Estéreo Digital (Villahermosa, Tabasco, México)", "https://stream.zeno.fm/z3h4kaa6n98uv"},
+    {"Radio Panamericana Ecuador", "https://dattavolt.com/8226/stream"},
+    {"Puerto Rico AM: NotiUno 630", "http://68.235.35.243:9027/;stream.mp3"},
+    {"Puerto Rico AM: WKAQ 580", "https://televicentro.streamguys1.com/wkaqam/playlist.m3u8"},
+    {"Puerto Rico AM: WAPA Radio 680", "https://livestreamcdn.net:2000/stream/waparadio"},
+    {"Puerto Rico AM: Radio Paz 810 (WKVM)", "https://streams.proftsc.com/listen/wkvm/wkvm.mp3"},
+    {"Puerto Rico AM: WPAB 550 Ponce", "http://68.235.35.243:9059/stream"},
+    {"Puerto Rico AM: Radio Coamo 1450 (WCPR)", "https://coamomal.radioca.st/stream/1/"},
+    {"Puerto Rico AM: Radio Isla 1320", "https://server7.servistreaming.com/proxy/radioisla?mp=/stream?type=.mp3&_=1"},
+    {"Puerto Rico FM: La X 100.7", "https://stream.eleden.com:8230/lax.aac"},
+    {"Puerto Rico FM: La Mega 106.9", "https://liveaudio.lamusica.com/PR_WMEG_icy"},
+    {"Puerto Rico FM: Z93 Zeta 93", "https://liveaudio.lamusica.com/PR_WZNT_icy"},
+    {"Puerto Rico: Católica Radio", "https://live.turadio.stream:7017/catolicaradiopr"},
+    {"Venezuela FM: Onda La Superestación 107.9", "https://acp4.lorini.net:2060/stream"},
+    {"Venezuela FM: Candela Pura 91.9", "https://acp2.lorini.net:58400/stream"},
+    {"ESPN Deportes Radio 1460 AM (afiliada de Las Vegas, EE. UU.)", "https://playerservices.streamtheworld.com/api/livestream-redirect/KENOAMAAC.aac"},
     {"Región Latina", "http://jcbroadcast.org:8000/regionlatina"},
     {"Onda Digital FM Guadalajara, España", "https://radio.serviciosderadio.com/listen/onda_digital_fm_guadalajara/radio.mp3"},
     {"Multy Radios: La Más Querida", "https://streamtotal.net/proxy/querida/stream"},
@@ -179,8 +186,6 @@ public class MainActivity extends Activity {
     {"Ecuador: Onda Positiva 94.1", "https://streamingecuador.net:8011/radioondapositiva"},
     {"Ecuador: Forever Radio 92.5", "https://streamingecuador.net:8014/forever"},
     {"Ecuador: Antena Uno 90.5", "https://dattavolt.com/8202/stream"},
-    {"Puerto Rico: NotiUno 630 AM", "https://server10.servistreaming.com/proxy/notiuno/stream"},
-    {"Puerto Rico: La X 100.7 FM", "https://stream.eleden.com/lax.aac/lax.aac.stream/playlist.m3u8"},
     {"Puerto Rico: Fidelity 95.7 FM", "https://server7.servistreaming.com/proxy/fidelity?mp=%2Fstream%3Ftype%3D.mp3&_=1"},
     {"Onda Digital FM Costa Rica", "https://radio.serviciosderadio.com/listen/onda_digital_fm_costa_rica/radio.aac"},
     {"Onda Digital FM Nacional (España)", "https://radio.serviciosderadio.com/listen/onda_digital_fm/radio.mp3"},
@@ -222,78 +227,34 @@ public class MainActivity extends Activity {
   void ui(Runnable r) { runOnUiThread(r); }
 
   void show(int t) {
-    tab = t; seek = null; content.removeAllViews();
-    if (t == 0) playerTab(); else if (t == 1) downloadTab(); else radioTab();
+    content.removeAllViews();
+    radioTab();
     root.requestFocus();
     applyTheme();
-    String[] names = {"Reproductor", "Descargar música libre", "Emisoras de radio"};
-    say("Sección " + names[t]);
+    
   }
 
-  // ---------- Reproductor ----------
-  void playerTab() {
-    content.addView(heading("Reproductor"));
-    nowView = new TextView(this); nowView.setTextSize(18); nowView.setText(nowPlaying.isEmpty() ? "Nada cargado." : "Cargado: " + nowPlaying);
-    content.addView(nowView);
-    content.addView(btn("Reproducir", 0xFF2E7D32, v -> { if (mp != null && prepared) { mp.start(); say("Reproduciendo"); } else say("No hay nada cargado. Abre un audio, una descarga o una emisora."); }));
-    content.addView(btn("Pausar", 0xFFBF360C, v -> { if (mp != null && prepared && mp.isPlaying()) { mp.pause(); say("Pausa en " + mp.getCurrentPosition() / 1000 + " segundos"); } else say("No se está reproduciendo nada"); }));
-    content.addView(btn("Detener y volver al inicio", 0xFFC62828, v -> { if (mp != null && prepared) { mp.pause(); mp.seekTo(0); say("Detenido, al inicio"); } else say("No hay nada cargado"); }));
-    content.addView(btn("Abrir un audio del teléfono", 0xFF1565C0, v -> {
-      Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT); i.addCategory(Intent.CATEGORY_OPENABLE); i.setType("audio/*");
-      i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-      String last = prefs.getString("lastUri", "");
-      if (Build.VERSION.SDK_INT >= 26 && !last.isEmpty()) { try { i.putExtra("android.provider.extra.INITIAL_URI", Uri.parse(last)); } catch (Exception e) {} }
-      say("Se abre el selector de archivos. Busca el audio y tócalo."); startActivityForResult(i, PICK); }));
-    if (!prefs.getString("lastUri", "").isEmpty()) content.addView(btn("Reproducir el último audio abierto: " + prefs.getString("lastName", "audio"), 0xFF00695C, v -> playUri(prefs.getString("lastUri", ""), prefs.getString("lastName", "audio"), true)));
-    seek = new SeekBar(this); seek.setContentDescription("Posición del audio");
-    seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-      public void onProgressChanged(SeekBar s, int p, boolean user) { if (user && mp != null && prepared) mp.seekTo(p); }
-      public void onStartTrackingTouch(SeekBar s) { seeking = true; }
-      public void onStopTrackingTouch(SeekBar s) { seeking = false; if (mp != null && prepared) mp.seekTo(s.getProgress()); } });
-    seek.setAccessibilityDelegate(new View.AccessibilityDelegate() {
-      public void onInitializeAccessibilityNodeInfo(View v, AccessibilityNodeInfo info) { super.onInitializeAccessibilityNodeInfo(v, info); info.setStateDescription(timeText()); } });
-    content.addView(seek);
-    LinearLayout row = new LinearLayout(this); row.setOrientation(LinearLayout.VERTICAL);
-    row.addView(btn("Atrás 10 segundos", 0xFF455A64, v -> jump(-10000)));
-    row.addView(btn("Adelante 10 segundos", 0xFF455A64, v -> jump(10000)));
-    row.addView(btn("Atrás 1 segundo", 0xFF37474F, v -> jump(-1000)));
-    row.addView(btn("Adelante 1 segundo", 0xFF37474F, v -> jump(1000)));
-    row.addView(btn("¿En qué segundo voy?", 0xFF37474F, v -> say(timeText())));
-    content.addView(row);
-    content.addView(heading("Enlace de streaming"));
-    EditText su = field("Enlace de streaming (http o https)", "Enlace de streaming"); su.setInputType(InputType.TYPE_TEXT_VARIATION_URI); content.addView(su); pasteBtns(su, "enlace de streaming");
-    EditText sn = field("Nombre para guardarla (opcional)", "Nombre para guardar la emisora"); content.addView(sn);
-    content.addView(btn("Reproducir este enlace ahora", 0xFF2E7D32, v -> {
-      String x = su.getText().toString().trim();
-      if (!x.startsWith("http")) { say("Escribe o pega un enlace que empiece con http o https."); return; }
-      playUri(x, sn.getText().length() > 0 ? sn.getText().toString() : "enlace de streaming", false); }));
-    content.addView(btn("Guardar como emisora", 0xFF6A1B9A, v -> {
-      String x = su.getText().toString().trim();
-      if (!x.startsWith("http")) { say("Escribe o pega un enlace que empiece con http o https."); return; }
-      String nm = sn.getText().toString().trim(); if (nm.isEmpty()) { String hst = Uri.parse(x).getHost(); nm = hst == null ? "Emisora" : hst; }
-      try { JSONArray a = new JSONArray(prefs.getString("radios", "[]")); a.put(new JSONObject().put("n", nm).put("u", x)); prefs.edit().putString("radios", a.toString()).apply(); } catch (Exception e) {}
-      say("Guardada como emisora: " + nm + ". Está en Emisoras de radio, en Mis emisoras."); }));
-    content.addView(heading("Mis descargas"));
-    File[] fs = musicDir().listFiles();
-    if (fs == null || fs.length == 0) { TextView t = new TextView(this); t.setText("Aún no hay descargas."); t.setTextSize(18); content.addView(t); }
-    else { Arrays.sort(fs); for (File f : fs) { final File ff = f; content.addView(btn("Escuchar: " + f.getName(), 0xFF00695C, v -> playUri(Uri.fromFile(ff).toString(), ff.getName(), true))); } }
+  android.media.audiofx.Equalizer fxEq; android.media.audiofx.BassBoost fxBass; android.media.audiofx.LoudnessEnhancer fxLoud; String fxErr = "";
+  static final String[] FXN = {"Normal", "Voz clara", "Más graves", "Más agudos y brillo", "Más volumen"};
+  void releaseFx() { try { if (fxEq != null) fxEq.release(); } catch (Exception e) {} try { if (fxBass != null) fxBass.release(); } catch (Exception e) {} try { if (fxLoud != null) fxLoud.release(); } catch (Exception e) {} fxEq = null; fxBass = null; fxLoud = null; }
+  void attachFx() {
+    releaseFx(); fxErr = ""; int m = prefs.getInt("fx", 0); if (mp == null || m == 0) return;
+    int sid = mp.getAudioSessionId();
+    try {
+      if (m == 4) { fxLoud = new android.media.audiofx.LoudnessEnhancer(sid); fxLoud.setTargetGain(900); fxLoud.setEnabled(true); return; }
+      fxEq = new android.media.audiofx.Equalizer(0, sid); short n = fxEq.getNumberOfBands(); short lo = fxEq.getBandLevelRange()[0], hi = fxEq.getBandLevelRange()[1];
+      for (short i = 0; i < n; i++) { int hz = fxEq.getCenterFreq(i) / 1000; double f = 0;
+        if (m == 1) f = hz < 150 ? -0.4 : hz < 500 ? -0.1 : hz < 5000 ? 0.6 : 0.2;
+        else if (m == 2) f = hz < 250 ? 0.7 : hz < 1000 ? 0.3 : 0;
+        else if (m == 3) f = hz < 500 ? -0.1 : hz < 3000 ? 0.2 : 0.7;
+        int lv = (int) (f > 0 ? f * hi : (-f) * lo); fxEq.setBandLevel(i, (short) Math.max(lo, Math.min(hi, lv))); }
+      fxEq.setEnabled(true);
+      if (m == 2) { fxBass = new android.media.audiofx.BassBoost(0, sid); if (fxBass.getStrengthSupported()) fxBass.setStrength((short) 700); fxBass.setEnabled(true); }
+    } catch (Throwable e) { fxErr = "Este teléfono no permite ese efecto de sonido."; }
   }
-  String timeText() { if (mp == null || !prepared) return "Sin audio"; try { return "Segundo " + mp.getCurrentPosition() / 1000 + " de " + mp.getDuration() / 1000; } catch (Exception e) { return "Sin audio"; } }
-  void jump(int ms) { if (mp == null || !prepared) { say("No hay nada cargado"); return; } int p = Math.max(0, Math.min(mp.getDuration(), mp.getCurrentPosition() + ms)); mp.seekTo(p); say(timeText().replace(" de ", " de ")); }
-  File musicDir() { File d = getExternalFilesDir(android.os.Environment.DIRECTORY_MUSIC); if (d == null) d = new File(getFilesDir(), "music"); d.mkdirs(); return d; }
-
-  @Override protected void onActivityResult(int rq, int rc, Intent data) {
-    if (rq == PICK && rc == RESULT_OK && data != null && data.getData() != null) {
-      Uri u = data.getData(); String name = u.getLastPathSegment(); if (name == null) name = "audio"; else if (name.contains("/")) name = name.substring(name.lastIndexOf('/') + 1);
-      try { getContentResolver().takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Exception e) {}
-      prefs.edit().putString("lastUri", u.toString()).putString("lastName", name).apply();
-      playUri(u.toString(), name, true);
-    }
-  }
-
   void playUri(String uri, String name, boolean local) {
     try { if (mp != null) { mp.release(); } } catch (Exception e) {}
-    prepared = false; nowPlaying = name; mp = new MediaPlayer();
+    prepared = false; nowPlaying = name; mp = new MediaPlayer(); attachFx(); if (!fxErr.isEmpty()) say(fxErr);
     try { Intent si = new Intent(this, KeepAliveService.class); if (Build.VERSION.SDK_INT >= 26) startForegroundService(si); else startService(si); } catch (Exception e) {}
     mp.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
     say((local ? "Cargando " : "Conectando con la emisora ") + name + "…");
@@ -306,102 +267,14 @@ public class MainActivity extends Activity {
     } catch (Exception e) { say("No se pudo abrir " + name + ": " + e.getMessage()); }
   }
 
-  // ---------- Descargar ----------
-  LinearLayout results;
-  void downloadTab() {
-    content.addView(heading("Descargar música libre"));
-    TextView info = new TextView(this); info.setTextSize(16);
-    info.setText("Busca en Internet Archive música con licencia libre y descárgala. Solo descarga lo que tengas permiso de usar. Esta app no baja música de YouTube ni Spotify.");
-    content.addView(info);
-    content.addView(btn("Biblioteca de audio de YouTube (gratis y legal)", 0xFFB71C1C, v -> {
-      try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/audiolibrary"))); say("Abriendo la biblioteca de audio de YouTube en el navegador."); }
-      catch (Exception e) { say("No se pudo abrir el navegador."); } }));
-    TextView yt = new TextView(this); yt.setTextSize(16);
-    yt.setText("Cómo bajar música de la biblioteca de audio de YouTube: 1. Toca el botón de arriba; se abre el navegador. 2. Entra con tu cuenta de Google. 3. En la pestaña Música, filtra por género, ánimo o duración. 4. Toca Descargar junto a la pista para guardar el MP3. 5. Vuelve aquí, ve a Reproductor y usa Abrir un audio del teléfono. Algunas pistas piden dar crédito al autor; revisa la licencia de cada una. Esta biblioteca está pensada para videos de YouTube; en un teléfono puede que debas usar la versión de escritorio del navegador.");
-    content.addView(yt);
-    EditText q = field("Artista, título o género", "Texto de búsqueda"); content.addView(q);
-    results = new LinearLayout(this); results.setOrientation(LinearLayout.VERTICAL);
-    content.addView(btn("Buscar música libre", 0xFF2E7D32, v -> search(q.getText().toString().trim())));
-    content.addView(results);
-    content.addView(heading("Descargar de un enlace directo"));
-    EditText u = field("Enlace directo a un archivo de audio (https://…mp3)", "Enlace directo al archivo de audio"); u.setInputType(InputType.TYPE_TEXT_VARIATION_URI); content.addView(u); pasteBtns(u, "enlace de descarga");
-    CheckBox cb = new CheckBox(this); cb.setText("Confirmo que tengo permiso para usar este archivo"); cb.setTextSize(16); content.addView(cb);
-    content.addView(btn("Descargar de este enlace", 0xFF1565C0, v -> {
-      String s = u.getText().toString().trim();
-      if (!cb.isChecked()) { say("Marca primero la casilla de permiso."); return; }
-      if (!s.startsWith("http")) { say("Escribe un enlace que empiece con http o https."); return; }
-      String n = Uri.parse(s).getLastPathSegment(); if (n == null || n.isEmpty()) n = "audio_" + System.currentTimeMillis() + ".mp3";
-      download(s, n); }));
-  }
-
-  void search(String q) {
-    if (q.isEmpty()) { say("Escribe qué quieres buscar."); return; }
-    say("Buscando " + q + "…"); results.removeAllViews();
-    new Thread(() -> {
-      try {
-        String query = "(" + q + ") AND mediatype:audio AND (licenseurl:*creativecommons* OR licenseurl:*publicdomain*)";
-        String url = "https://archive.org/advancedsearch.php?q=" + URLEncoder.encode(query, "UTF-8") + "&fl%5B%5D=identifier&fl%5B%5D=title&rows=15&output=json";
-        JSONArray docs = new JSONObject(get(url)).getJSONObject("response").getJSONArray("docs");
-        ui(() -> {
-          if (docs.length() == 0) { say("No encontré resultados para " + q); return; }
-          say("Encontré " + docs.length() + " resultados. Están debajo del botón Buscar.");
-          for (int i = 0; i < docs.length(); i++) { JSONObject d = docs.optJSONObject(i); if (d == null) continue;
-            final String id = d.optString("identifier"); String t = d.optString("title", id);
-            results.addView(btn("Descargar: " + t, 0xFF00695C, v -> downloadItem(id, t))); }
-        });
-      } catch (Exception e) { ui(() -> say("Falló la búsqueda: " + e.getMessage())); }
-    }).start();
-  }
-
-  void downloadItem(String id, String title) {
-    say("Preparando " + title + "…");
-    new Thread(() -> {
-      try {
-        JSONArray files = new JSONObject(get("https://archive.org/metadata/" + id)).getJSONArray("files");
-        String pick = null;
-        for (int i = 0; i < files.length(); i++) { String n = files.getJSONObject(i).optString("name"); if (n.toLowerCase().endsWith(".mp3")) { pick = n; break; } }
-        if (pick == null) for (int i = 0; i < files.length(); i++) { String n = files.getJSONObject(i).optString("name"); if (n.toLowerCase().matches(".*\\.(ogg|flac|wav|m4a)$")) { pick = n; break; } }
-        if (pick == null) { ui(() -> say("Ese elemento no tiene un archivo de audio descargable.")); return; }
-        final String f = pick;
-        ui(() -> download("https://archive.org/download/" + id + "/" + Uri.encode(f, "/"), id + "_" + f.replace('/', '_')));
-      } catch (Exception e) { ui(() -> say("No se pudo preparar la descarga: " + e.getMessage())); }
-    }).start();
-  }
-
-  void download(String url, String fname) {
-    say("Descargando " + fname + "…");
-    new Thread(() -> {
-      try {
-        HttpURLConnection c = open(url); int total = c.getContentLength();
-        File out = new File(musicDir(), fname.replaceAll("[\\\\/:*?\"<>|]", "_"));
-        try (InputStream in = c.getInputStream(); FileOutputStream os = new FileOutputStream(out)) {
-          byte[] buf = new byte[32768]; int n; long done = 0; int lastQ = 0;
-          while ((n = in.read(buf)) > 0) { os.write(buf, 0, n); done += n;
-            if (total > 0) { int pc = (int) (done * 100 / total) / 25; if (pc > lastQ && pc < 4) { lastQ = pc; final int p = pc * 25; ui(() -> say("Descarga al " + p + " por ciento")); } } }
-        }
-        ui(() -> { say("Descarga terminada: " + out.getName() + ". Está en el Reproductor, en Mis descargas."); });
-      } catch (Exception e) { ui(() -> say("Falló la descarga: " + e.getMessage())); }
-    }).start();
-  }
-
-  HttpURLConnection open(String url) throws Exception {
-    for (int i = 0; i < 6; i++) {
-      HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection(); c.setConnectTimeout(15000); c.setReadTimeout(30000); c.setInstanceFollowRedirects(false);
-      c.setRequestProperty("User-Agent", "OLProduccionesMusica/0.1");
-      int code = c.getResponseCode();
-      if (code >= 300 && code < 400) { url = new URL(new URL(url), c.getHeaderField("Location")).toString(); continue; }
-      if (code != 200) throw new IOException("Servidor respondió " + code);
-      return c;
-    }
-    throw new IOException("Demasiadas redirecciones");
-  }
-  String get(String url) throws Exception {
-    try (BufferedReader r = new BufferedReader(new InputStreamReader(open(url).getInputStream(), "UTF-8"))) { StringBuilder sb = new StringBuilder(); String l; while ((l = r.readLine()) != null) sb.append(l); return sb.toString(); }
-  }
-
   // ---------- Radio ----------
   void radioTab() {
     content.addView(heading("Emisoras de radio"));
+    content.addView(btn("Radio: pausar o seguir", 0xFFEF6C00, v -> { try { if (mp != null && prepared) { if (mp.isPlaying()) { mp.pause(); say("Radio en pausa."); } else { mp.start(); say("Siguiendo la radio."); } } else say("No hay ninguna emisora cargada. Toca Escuchar en una emisora."); } catch (Exception e) { say("No hay ninguna emisora cargada."); } }));
+    content.addView(btn("Radio: detener", 0xFFC62828, v -> { try { if (mp != null) { mp.release(); mp = null; prepared = false; say("Radio detenida."); } else say("No hay ninguna emisora sonando."); } catch (Exception e) { say("No hay ninguna emisora sonando."); } try { stopService(new Intent(this, KeepAliveService.class)); } catch (Exception e) {} }));
+    Button fxb = btn("Sonido: " + FXN[Math.min(prefs.getInt("fx", 0), FXN.length - 1)] + ". Toca para cambiar", 0xFF4527A0, null);
+    fxb.setOnClickListener(v -> { int nx = (prefs.getInt("fx", 0) + 1) % FXN.length; prefs.edit().putInt("fx", nx).apply(); fxb.setText("Sonido: " + FXN[nx] + ". Toca para cambiar"); attachFx(); say(fxErr.isEmpty() ? "Sonido " + FXN[nx] + "." + (mp != null && prepared ? "" : " Se aplica cuando escuches una emisora.") : fxErr); });
+    content.addView(fxb);
     EditText n = field("Nombre de la emisora", "Nombre de la emisora"); content.addView(n);
     EditText u = field("Enlace del stream (http o https)", "Enlace del stream de la emisora"); u.setInputType(InputType.TYPE_TEXT_VARIATION_URI); content.addView(u); pasteBtns(u, "enlace de emisora");
     content.addView(btn("Agregar emisora", 0xFF6A1B9A, v -> {
@@ -409,8 +282,21 @@ public class MainActivity extends Activity {
       if (name.isEmpty() || !url.startsWith("http")) { say("Escribe un nombre y un enlace que empiece con http o https."); return; }
       try { JSONArray a = new JSONArray(prefs.getString("radios", "[]")); a.put(new JSONObject().put("n", name).put("u", url)); prefs.edit().putString("radios", a.toString()).apply(); } catch (Exception e) {}
       say("Emisora agregada: " + name); show(2); }));
+    content.addView(heading("Contáctanos"));
+    TextView inv = new TextView(this); inv.setTextSize(18);
+    inv.setText("¿Quieres que tu radio se escuche en esta aplicación? Envíanos el enlace de tu radio por WhatsApp y la agregamos en la próxima actualización.\nWhatsApp: +593 96 322 7048\nWhatsApp: +593 99 991 1210 (Ana Lucía)");
+    inv.setContentDescription("¿Quieres que tu radio se escuche en esta aplicación? Envíanos el enlace de tu radio por WhatsApp y la agregamos en la próxima actualización. WhatsApp: más cinco nueve tres, nueve seis, tres dos dos, siete cero cuatro ocho. WhatsApp: más cinco nueve tres, nueve nueve, nueve nueve uno, uno dos uno cero, Ana Lucía.");
+    inv.setTextIsSelectable(true); inv.setPadding(0, 0, 0, 12); content.addView(inv);
+    content.addView(btn("Escribir por WhatsApp al +593 96 322 7048", 0xFF1B5E20, v -> {
+      try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/593963227048"))); say("Abriendo WhatsApp."); }
+      catch (Exception e) { say("No se pudo abrir WhatsApp. Escribe al número 593 96 322 7048."); } }));
+    content.addView(btn("Escribir por WhatsApp a Ana Lucía al +593 99 991 1210", 0xFF1B5E20, v -> {
+      try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/593999911210"))); say("Abriendo WhatsApp."); }
+      catch (Exception e) { say("No se pudo abrir WhatsApp. Escribe al número 593 99 991 1210."); } }));
     content.addView(heading("Emisoras incluidas"));
-    for (String[] r : PRESET) { final String[] rr = r; content.addView(btn("Escuchar " + r[0], 0xFF4527A0, v -> playUri(rr[1], rr[0], false))); }
+    final java.text.Collator col = java.text.Collator.getInstance(new Locale("es")); col.setStrength(java.text.Collator.PRIMARY);
+    String[][] sorted = PRESET.clone(); Arrays.sort(sorted, (a, b) -> col.compare(a[0].substring(a[0].indexOf(": ") + 2 > 1 && a[0].indexOf(": ") < 30 ? a[0].indexOf(": ") + 2 : 0), b[0].substring(b[0].indexOf(": ") + 2 > 1 && b[0].indexOf(": ") < 30 ? b[0].indexOf(": ") + 2 : 0)));
+    for (String[] r : sorted) { final String[] rr = r; content.addView(btn("Escuchar " + r[0], 0xFF4527A0, v -> playUri(rr[1], rr[0], false))); }
     content.addView(heading("Mis emisoras"));
     try {
       JSONArray a = new JSONArray(prefs.getString("radios", "[]"));
@@ -422,5 +308,5 @@ public class MainActivity extends Activity {
     TextView note = new TextView(this); note.setTextSize(16); note.setText("Para parar o pausar la emisora usa los botones de la sección Reproductor."); content.addView(note);
   }
 
-  @Override protected void onDestroy() { super.onDestroy(); h.removeCallbacks(ticker); if (isFinishing()) { stopService(new Intent(this, KeepAliveService.class)); if (mp != null) mp.release(); if (tts != null) tts.shutdown(); } }
+  @Override protected void onDestroy() { super.onDestroy(); if (isFinishing()) { stopService(new Intent(this, KeepAliveService.class)); if (mp != null) mp.release(); if (tts != null) tts.shutdown(); } }
 }
