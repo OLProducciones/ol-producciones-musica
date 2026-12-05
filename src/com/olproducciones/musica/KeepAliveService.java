@@ -6,7 +6,7 @@ public class KeepAliveService extends Service {
     NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
     if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(new NotificationChannel("play", "Reproducción", NotificationManager.IMPORTANCE_LOW));
     Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, "play") : new Notification.Builder(this);
-    b.setContentTitle("OL Producciones música").setContentText("Reproduciendo. Toca para abrir la app.").setSmallIcon(android.R.drawable.ic_media_play)
+    b.setContentTitle("ol producciones aplicación para escuchar radio en Android").setContentText(i != null && i.getStringExtra("text") != null ? i.getStringExtra("text") : "Reproduciendo. Toca para abrir la app.").setSmallIcon(android.R.drawable.ic_media_play)
      .setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE));
     startForeground(1, b.build());
     return START_STICKY;
